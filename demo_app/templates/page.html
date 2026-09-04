@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ page_path }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <h1>{{ page_path }}</h1>
+  <p class="hint">This page view has been recorded as an activity.</p>
+</div>
+
+<div class="panel">
+  <h2>Navigate</h2>
+  <div class="links">
+    {% for p in pages %}
+      <a href="{{ url_for('page', path=p.lstrip('/')) }}">{{ p }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Documents</h2>
+  <div class="files">
+    {% for name, size in files %}
+      <a href="{{ url_for('download', filename=name) }}">
+        {{ name }} <span class="hint">({{ (size / 1024 / 1024) | round(1) }} MB)</span>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+.timeline {
+  position: relative;
+  padding: 1.5rem 0.5rem 0.5rem;
+}
+
+.timeline__axis {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  top: 2.25rem;
+  height: 1px;
+  background: var(--rule-strong);
+}
+
+.timeline__marks {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.timeline__mark {
+  padding: 0.25rem;
+  line-height: 0;
+  transition: transform 100ms ease;
+}
+.timeline__mark:hover {
+  transform: translateY(-2px);
+}
+
+.timeline__labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+}

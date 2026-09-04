@@ -1,0 +1,25 @@
+# Secrets - never commit the real database password
+.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local SQLite files (used only for running tests without PostgreSQL)
+*.db
+*.sqlite3
+
+# Generated artefacts
+data/raw/
+data/processed/
+artifacts/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Downloaded{% endblock %}
+{% block content %}
+<div class="panel">
+  <h1>Download recorded</h1>
+  <p><code>{{ filename }}</code> &mdash; {{ (size / 1024 / 1024) | round(1) }} MB</p>
+  <p class="hint">
+    No real file is transferred. The point is that the action is stored in the
+    <code>activities</code> table with its file size.
+  </p>
+  <p><a href="{{ url_for('page', path='documents') }}">Back to documents</a></p>
+</div>
+{% endblock %}

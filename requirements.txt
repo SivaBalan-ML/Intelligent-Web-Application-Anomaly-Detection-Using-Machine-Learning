@@ -1,0 +1,33 @@
+# Phase 1 - Foundation / data layer
+# Pinned so the project reproduces on another machine (viva requirement).
+
+# --- Database ---
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3        # PostgreSQL driver (psycopg 3, binary wheel = no compiler needed)
+
+# --- Configuration ---
+python-dotenv==1.0.1
+
+# --- Data generation / analysis ---
+pandas==2.2.3
+numpy==2.1.3
+
+# --- Demo web application ---
+Flask==3.1.0
+requests==2.32.3
+
+# --- Testing ---
+pytest==8.3.4
+
+# NOTE: FastAPI, scikit-learn and joblib arrive in Phase 3/4.
+# They are deliberately NOT installed yet - Phase 1 is the data layer only.
+
+# --- Phase 3: anomaly detection ---
+scikit-learn==1.5.2           # Isolation Forest
+joblib==1.4.2                 # model artifact persistence
+scipy==1.14.1                 # Spearman correlation for feature analysis
+
+# --- Phase 4: FastAPI backend ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+httpx==0.28.1                  # used by fastapi.testclient.TestClient in tests

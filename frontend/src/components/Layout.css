@@ -1,0 +1,140 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--rail-width);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--rule);
+  background: var(--paper);
+  z-index: 10;
+}
+
+.rail__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.5rem 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rail__wordmark {
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.rail__tagline {
+  font-size: 0.6875rem;
+  color: var(--ink-faint);
+  margin-top: 0.1rem;
+}
+
+.rail__nav {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem 0;
+  flex: 1;
+}
+
+.rail__link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.7rem 1.25rem;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-left: 2px solid transparent;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.rail__link:hover {
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+
+.rail__link--active {
+  color: var(--ink);
+  border-left-color: var(--band-high);
+  background: var(--paper-raised);
+}
+
+.rail__index {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+.rail__link--active .rail__index {
+  color: var(--band-high);
+}
+
+.rail__footer {
+  padding: 1rem 1.25rem 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.rail__status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-dot--ok {
+  background: var(--accent);
+}
+.status-dot--down {
+  background: var(--band-high);
+}
+
+.rail__model {
+  margin-top: 0.4rem;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+.content {
+  margin-left: var(--rail-width);
+  flex: 1;
+  min-width: 0;
+  padding: 2.5rem 3rem 4rem;
+  max-width: var(--content-max);
+}
+
+@media (max-width: 900px) {
+  .rail {
+    position: static;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+  }
+  .rail__nav {
+    display: flex;
+    padding: 0;
+  }
+  .rail__footer {
+    display: none;
+  }
+  .content {
+    margin-left: 0;
+    padding: 1.5rem;
+  }
+  .shell {
+    flex-direction: column;
+  }
+}

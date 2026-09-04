@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Document Portal{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --border: #d9dde3;
+      --text: #1f2933;
+      --muted: #6b7684;
+      --accent: #2b5cd9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    header .brand { font-weight: 600; }
+    header .brand small { color: var(--muted); font-weight: 400; margin-left: .5rem; }
+    main { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 .75rem; }
+    h2 { font-size: 1.05rem; margin: 0 0 .6rem; color: var(--muted);
+         text-transform: uppercase; letter-spacing: .04em; }
+    a { color: var(--accent); }
+    .links { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .links a, .files a {
+      display: inline-block;
+      padding: .4rem .75rem;
+      background: #eef2fb;
+      border: 1px solid #c9d6f5;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: .9rem;
+    }
+    .links a:hover, .files a:hover { background: #dfe8fa; }
+    .files { display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
+    .error {
+      background: #fdecec; border: 1px solid #f3b8b8;
+      color: #8a1f1f; padding: .6rem .8rem; border-radius: 6px; margin-bottom: .8rem;
+    }
+    .hint { color: var(--muted); font-size: .875rem; }
+    input, button {
+      font: inherit; padding: .5rem .65rem;
+      border: 1px solid var(--border); border-radius: 6px;
+    }
+    button { background: var(--accent); color: #fff; border-color: var(--accent);
+             cursor: pointer; }
+    button:hover { background: #2249b0; }
+    form.login { display: flex; flex-direction: column; gap: .6rem; max-width: 320px; }
+    code { background: #eceff3; padding: .1rem .3rem; border-radius: 4px; font-size: .875em; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Document Portal <small>monitored demo application</small></div>
+    <div>
+      {% if username %}
+        <span class="hint">{{ username }}</span> &middot;
+        <a href="{{ url_for('logout') }}">Log out</a>
+      {% endif %}
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

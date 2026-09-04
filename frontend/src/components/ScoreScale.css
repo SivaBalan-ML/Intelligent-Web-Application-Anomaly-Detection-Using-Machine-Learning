@@ -1,0 +1,73 @@
+.score-scale {
+  width: 100%;
+  min-width: 8rem;
+}
+
+.score-scale__track {
+  position: relative;
+  height: 6px;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+}
+
+.score-scale--compact .score-scale__track {
+  height: 4px;
+}
+
+.score-scale__zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.score-scale__zone--slight {
+  background: var(--band-slight-bg);
+}
+.score-scale__zone--high {
+  background: var(--band-high-bg);
+}
+
+.score-scale__threshold {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--rule-strong);
+}
+
+.score-scale__needle {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  transform: translateX(-1px);
+  background: var(--ink);
+}
+.score-scale__needle--slightly_unusual {
+  background: var(--band-slight);
+}
+.score-scale__needle--highly_unusual {
+  background: var(--band-high);
+}
+
+.score-scale__axis {
+  position: relative;
+  height: 1rem;
+  margin-top: 0.25rem;
+}
+
+.score-scale__axis span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.score-scale__axis span:first-child {
+  transform: translateX(0);
+}
+.score-scale__axis span:last-child {
+  transform: translateX(-100%);
+}

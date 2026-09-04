@@ -1,0 +1,42 @@
+/*
+  Design tokens for the anomaly-detection dashboard.
+
+  Editorial-instrument aesthetic: paper ground, near-black ink, hairline
+  rule structure, and a severity accent system reserved exclusively for
+  signaling deviation (never used decoratively elsewhere). Deliberately
+  not a dark "security" theme - the product's premise is a calm audit
+  instrument, not an intrusion-alarm console.
+*/
+
+:root {
+  /* Ground */
+  --paper: #f4f1ea;
+  --paper-raised: #eeeae1;
+  --ink: #15140f;
+  --ink-soft: #4a473e;
+  --ink-faint: #8a8577;
+  --rule: #d9d3c4;
+  --rule-strong: #b8b09b;
+
+  /* Severity accent system - the ONLY place color carries meaning */
+  --band-normal: #4a473e;
+  --band-normal-bg: #e7e3d8;
+  --band-slight: #a3641a;
+  --band-slight-bg: #f0e0c2;
+  --band-high: #b3411a;
+  --band-high-bg: #f3d9c9;
+
+  /* Single action accent, used sparingly for interactive affordances */
+  --accent: #1d4d3f;
+  --accent-bg: #dde8e2;
+
+  /* Typography */
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Layout */
+  --rail-width: 15rem;
+  --content-max: 78rem;
+
+  color-scheme: light;
+}

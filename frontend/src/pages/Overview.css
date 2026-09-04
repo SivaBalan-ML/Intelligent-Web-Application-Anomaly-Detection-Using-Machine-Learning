@@ -1,0 +1,645 @@
+/* Landing-page composition for the Overview.
+
+   The page is a sequence of full-width bands rather than a grid of cards:
+   claim, evidence, verdict, method, detail. Rhythm comes from section
+   spacing and one inverted band, not from decoration. */
+
+.overview {
+  /*
+   * Overview-only palette. Every value below is scoped to this element's
+   * subtree by the ordinary CSS cascade - :root's tokens (the ones the
+   * nav rail and every other page read) are never touched, exactly the
+   * technique .band--invert already uses for its own dark subtree.
+   *
+   * Re-using the existing token NAMES (--paper, --band-high, ...) rather
+   * than inventing new ones means every component that already reads them
+   * - SeverityMarker, ScoreScale, BandDistribution, the pipeline's output
+   * node - repaints for free inside this page, with no per-usage edits.
+   */
+  --paper: #fbfaf6;
+  --paper-raised: #f1eee5;
+
+  /* Primary accent: louder than the rest of the app's severity-only
+     accent, since this is the landing page's first impression, not an
+     audit table. It is still THE severity-high colour, not a separate
+     brand colour - "important" and "flagged as unusual" stay one idea. */
+  --band-high: #ff5a1f;
+  --band-high-bg: #ffe0cc;
+  --band-slight: #e8933d;
+  --band-slight-bg: #fbe7cc;
+  --band-normal: #2f8f6d;
+  --band-normal-bg: #d9f0e6;
+
+  /* Secondary accent, reserved for analytical/model concepts (the
+     tracked session in the figure, the Isolation Forest pipeline node,
+     half the capability strip). Never used for severity, so a reader
+     never has to wonder whether indigo means something is wrong. */
+  --ov-indigo: #5451d6;
+  --ov-indigo-bg: #e7e6fb;
+
+  /* Full-bleed: pulls flush to the rail on the left and to the viewport
+     edge on the right, matching .content's own padding exactly, so the
+     lighter background covers the whole page canvas rather than sitting
+     as an inset block inside the old paper-coloured gutter. */
+  margin: -2.5rem -3rem -4rem;
+  padding: 2.5rem 3rem 4rem;
+  background: var(--paper);
+
+  /* Sections carry their own rules, so the shared page-header margin is
+     not used here. */
+  padding-bottom: 5rem;
+}
+
+/* Anchor targets for the capability strip below - keeps a jumped-to
+   section clear of the mobile top bar (see Layout.css's 900px rule). */
+.section {
+  scroll-margin-top: 5rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* 1 — Hero                                                               */
+/* ---------------------------------------------------------------------- */
+
+.hero {
+  padding: 1.5rem 0 3.5rem;
+}
+
+.hero__content {
+  max-width: 44rem;
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.95rem 0.45rem 0.75rem;
+  margin-bottom: 1.75rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+}
+
+.hero__eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--band-high);
+}
+
+.hero__title {
+  font-size: clamp(2.25rem, 5.2vw, 3.75rem);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  max-width: 17ch;
+}
+
+.hero__highlight {
+  color: var(--band-high);
+}
+
+.hero__lede {
+  margin-top: 1.5rem;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  max-width: 38rem;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.btn--primary {
+  background: var(--band-high);
+  color: var(--ink);
+  border-color: var(--band-high);
+  font-weight: 700;
+}
+.btn--primary:hover {
+  filter: brightness(0.92);
+}
+
+.btn--outline {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+.btn--outline:hover {
+  border-color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Capability strip                                                       */
+/* ---------------------------------------------------------------------- */
+
+.capability-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.capability-strip__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid transparent;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+.capability-strip__item:hover {
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+
+.capability-strip__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.capability-strip__dot--indigo {
+  background: var(--ov-indigo);
+}
+.capability-strip__dot--high {
+  background: var(--band-high);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Product window - the figure presented as a framed product preview      */
+/* ---------------------------------------------------------------------- */
+
+.product-window {
+  margin-top: 3rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(21, 20, 15, 0.05), 0 16px 32px -20px rgba(21, 20, 15, 0.22);
+}
+
+.product-window__chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--paper-raised);
+  border-bottom: 1px solid var(--rule);
+}
+
+.product-window__dots {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.product-window__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+.product-window__dot--normal {
+  background: var(--band-normal);
+}
+.product-window__dot--slight {
+  background: var(--band-slight);
+}
+.product-window__dot--high {
+  background: var(--band-high);
+}
+
+.product-window__path {
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-window__tag {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+}
+
+.product-window__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+}
+
+.hero__figure {
+  margin: 0;
+  padding: 2rem 1.75rem 1.5rem;
+}
+
+.behavioral-field {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* SVG text cannot inherit the page's font stack through a presentation
+   attribute, so the figure's annotations are styled here. */
+.behavioral-field__labels text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--ink-faint);
+}
+
+.behavioral-field__label--current {
+  fill: var(--ov-indigo);
+}
+
+.behavioral-field__label--deviation {
+  fill: var(--band-high);
+  font-weight: 600;
+}
+
+/* Only shown where the in-figure annotations are dropped (see the 760px
+   breakpoint) - carrying both at once would print the same three stage
+   names twice within a few centimetres. */
+.hero__legend {
+  display: none;
+  flex-wrap: wrap;
+  gap: 1.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.hero__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-faint);
+}
+
+.hero__swatch {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.hero__swatch--normal {
+  width: 14px;
+  height: 2px;
+  background: var(--ink);
+  opacity: 0.35;
+}
+
+.hero__swatch--current {
+  width: 14px;
+  height: 2px;
+  background: var(--ov-indigo);
+}
+
+.hero__swatch--deviation {
+  width: 8px;
+  height: 8px;
+  background: var(--band-high);
+}
+
+.product-window__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.75rem 1.5rem;
+  border-left: 1px solid var(--rule-strong);
+}
+
+.product-window__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.product-window__stat-value {
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--band-high);
+}
+
+.product-window__preview {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule-strong);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Section shell                                                          */
+/* ---------------------------------------------------------------------- */
+
+.section {
+  padding: 3.25rem 0;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.section__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-bottom: 2rem;
+}
+
+.section__title {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.section__note {
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  max-width: 34rem;
+}
+
+.section__note em {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------------- */
+/* 2 — Product snapshot                                                   */
+/* ---------------------------------------------------------------------- */
+
+.snapshot {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.snapshot__cell {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.5rem 1.75rem;
+  background: var(--paper);
+  min-width: 0;
+}
+
+.snapshot__value {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.05;
+}
+
+.snapshot__label {
+  margin-top: 0.6rem;
+}
+
+.snapshot__note {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------------- */
+/* 3 — Detection output (inverted band)                                   */
+/* ---------------------------------------------------------------------- */
+
+/* Breaks out of the content padding to run edge to edge. The negative
+   margins mirror .content's horizontal padding exactly. */
+.band {
+  margin-left: -3rem;
+  margin-right: -3rem;
+  padding: 3.25rem 3rem;
+}
+
+.band--invert {
+  background: var(--ink);
+  color: var(--paper);
+
+  /* Re-point the palette inside this band so child components - the band
+     distribution and its severity markers - recolour without needing to
+     know they are on ink. Lighter severity tints keep small text above
+     4.5:1 against the ink ground; the mid tones stay as bar fills. */
+  --ink-faint: #97917f;
+  --ink-soft: #b8b2a0;
+  --rule: #33312a;
+  --rule-strong: #4a473e;
+  --band-normal: #7fe0b8;
+  --band-slight: #ffb066;
+  --band-high: #ff7a47;
+  --band-normal-bg: #2f8f6d;
+  --band-slight-bg: #b8721f;
+  --band-high-bg: #d9481a;
+  --paper-raised: #24221b;
+}
+
+.band--invert .section__title {
+  color: var(--paper);
+}
+
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2.5rem 4rem;
+}
+
+.verdict__figure {
+  display: flex;
+  flex-direction: column;
+}
+
+.verdict__value {
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  line-height: 0.95;
+  color: var(--band-high);
+}
+
+.verdict__label {
+  margin-top: 0.85rem;
+}
+
+.verdict__note {
+  flex: 1 1 20rem;
+  max-width: 28rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--rule-strong);
+}
+
+.verdict__bands {
+  margin-top: 3rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.verdict__bands-label {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* 6 — Deviation types                                                    */
+/* ---------------------------------------------------------------------- */
+
+.scenarios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr));
+  /* Column gap keeps adjacent entries from reading as one long run-on row;
+     the rows still share a common baseline grid down each column. */
+  column-gap: 3rem;
+  border-top: 1px solid var(--rule);
+}
+
+.scenario {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+
+.scenario__code {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--band-high);
+  flex-shrink: 0;
+  width: 2.5rem;
+}
+
+.scenario__name {
+  font-size: 0.85rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.scenario__count {
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+
+.scenario__count-unit {
+  letter-spacing: 0.04em;
+}
+
+.scenarios__more {
+  margin-top: 1rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Responsive                                                             */
+/* ---------------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .snapshot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .band {
+    margin-left: -1.5rem;
+    margin-right: -1.5rem;
+    padding: 2.5rem 1.5rem;
+  }
+
+  .product-window__body {
+    grid-template-columns: 1fr;
+  }
+
+  .product-window__aside {
+    border-left: none;
+    border-top: 1px solid var(--rule-strong);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding: 0.5rem 0 2rem;
+  }
+
+  .hero__title {
+    max-width: none;
+  }
+
+  .hero__figure {
+    padding: 1.5rem 1.25rem 1.25rem;
+  }
+
+  .product-window {
+    margin-top: 2rem;
+    border-radius: 10px;
+  }
+
+  /* The SVG annotations scale with the viewBox and become unreadable at
+     this width - the legend below the figure carries the same three
+     stages, so the in-figure labels are dropped rather than shrunk. */
+  .behavioral-field__labels {
+    display: none;
+  }
+
+  .hero__legend {
+    display: flex;
+  }
+
+  .snapshot {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding: 2.5rem 0;
+  }
+
+  .verdict {
+    gap: 2rem;
+  }
+
+  .verdict__note {
+    padding-left: 0;
+    padding-top: 1.25rem;
+    border-left: none;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  /* The score axis is the widest column and the numeric score beside it
+     already carries the value, so it is dropped here rather than pushing
+     the whole table into horizontal scroll. */
+  .col-scale {
+    display: none;
+  }
+}
