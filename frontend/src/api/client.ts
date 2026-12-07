@@ -20,7 +20,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, params?: Record<string, unknown>): Promise<T> {
+export async function request<T>(path: string, params?: Record<string, unknown>): Promise<T> {
   const url = new URL(path, BASE_URL);
   if (params) {
     for (const [key, value] of Object.entries(params)) {
@@ -29,7 +29,20 @@ async function request<T>(path: string, params?: Record<string, unknown>): Promi
       }
     }
   }
-  const res = await fetch(url.toString());
+  return read<T>(await fetch(url.toString()));
+}
+
+export async function post<T>(path: string, body: unknown = {}): Promise<T> {
+  return read<T>(
+    await fetch(new URL(path, BASE_URL).toString(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  );
+}
+
+async function read<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({ detail: res.statusText }));
     throw new ApiError(res.status, body.detail ?? res.statusText);

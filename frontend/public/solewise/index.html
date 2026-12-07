@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solewise · Shoe store</title>
+  <link rel="icon" href="mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@400;600&family=Manrope:wght@400;600;700&display=swap" />
+  <link href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet" />
+  <link href="store.css" rel="stylesheet" />
+  <link href="extra.css" rel="stylesheet" />
+</head>
+<body class="signed-out">
+  <p class="ticker"><span>Demo store. No real payments.</span><b>Black Friday demo sale</b><span class="ticker-end">Every click is checked</span></p>
+  <p class="warn" id="warn" role="alert" hidden>For your safety: we noticed unusual activity on this account.</p>
+
+  <header class="header">
+    <a class="logo" href="#/"><svg class="lockup" viewBox="8 6 178 72" role="img" aria-label="Solewise"><text x="95" y="52" text-anchor="middle" textLength="171" lengthAdjust="spacingAndGlyphs" fill="currentColor" style="font:400 56px 'Solewise Script',cursive;letter-spacing:0">Solewise</text><path class="swash" d="M30 70C70 62 120 60 172 63C130 66 90 69 62 76Z"/></svg></a>
+    <nav class="links" aria-label="Store">
+      <a href="#/" data-nav="shop">The sale</a>
+      <a href="#/orders" data-nav="orders">My orders</a>
+    </nav>
+    <div class="tools">
+      <span class="shopper">Signed in as <b id="who"></b></span>
+      <button class="link" id="signOut" type="button">Sign out</button>
+      <button class="icon-btn" id="inboxBtn" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="inbox">
+        <i class="ph ph-bell"></i><span class="count" id="inboxCount" hidden></span>
+      </button>
+      <a class="bag" href="#/cart" aria-label="Bag"><i class="ph ph-handbag"></i>Bag<span class="count" id="cartCount" hidden></span></a>
+    </div>
+  </header>
+
+  <p class="offline" id="offline" role="alert" hidden>
+    The shop server is not responding. Start the project backend on port 8000.
+  </p>
+
+  <main id="view" tabindex="-1"><p class="loading">Loading the store…</p></main>
+
+  <aside class="inbox" id="inbox" aria-label="Notifications" hidden>
+    <div class="inbox-head">
+      <h2>Your inbox</h2>
+      <button class="icon-btn" id="inboxClose" type="button" aria-label="Close inbox"><i class="ph ph-x"></i></button>
+    </div>
+    <p class="inbox-note">Store notices. They exist only in this window.</p>
+    <div id="inboxList"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <b class="logo"><svg class="lockup" viewBox="8 6 178 72" role="img" aria-label="Solewise"><text x="95" y="52" text-anchor="middle" textLength="171" lengthAdjust="spacingAndGlyphs" fill="currentColor" style="font:400 56px 'Solewise Script',cursive;letter-spacing:0">Solewise</text><path class="swash" d="M30 70C70 62 120 60 172 63C130 66 90 69 62 76Z"/></svg></b>
+    <p>A made-up shoe shop built as a demonstration. Your actions here are checked on the Deviance watch screen. No real payments or orders.</p>
+    <a class="staff-link" href="#/staff">Staff login</a>
+  </footer>
+
+  <script src="store.js"></script>
+</body>
+</html>

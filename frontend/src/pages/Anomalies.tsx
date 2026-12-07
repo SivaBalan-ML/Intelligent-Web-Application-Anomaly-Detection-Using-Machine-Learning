@@ -1,160 +1,90 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
+import type { Band } from "../api/types";
 import { useAsync } from "../hooks/useAsync";
-import { SeverityMarker } from "../components/SeverityMarker";
-import { ScoreScale } from "../components/ScoreScale";
+import { LevelTag, Meter } from "../components/Level";
 import { Pagination } from "../components/Pagination";
-import { LoadingBlock, ErrorBlock, EmptyBlock } from "../components/StateBlock";
+import { EmptyBlock, ErrorBlock, LoadingBlock } from "../components/StateBlock";
 import { formatDateTime } from "../lib/format";
-import { clickableRowProps } from "../lib/a11y";
+import { personName, personType } from "../lib/plain";
 
-const LIMIT = 25;
-const BANDS = ["NORMAL", "SLIGHTLY_UNUSUAL", "HIGHLY_UNUSUAL"];
+const LIMIT = 15;
+const CHOICES = [
+  { value: "HIGHLY_UNUSUAL", label: "Very strange" },
+  { value: "SLIGHTLY_UNUSUAL", label: "A bit strange" },
+  { value: "NORMAL", label: "Normal" },
+  { value: "ALL", label: "Everything" },
+];
 
 export function Anomalies() {
-  const [band, setBand] = useState("");
-  const [minScore, setMinScore] = useState("");
-  const [userId, setUserId] = useState("");
+  const [params, setParams] = useSearchParams();
+  const level = params.get("level") ?? "HIGHLY_UNUSUAL";
   const [offset, setOffset] = useState(0);
-  const navigate = useNavigate();
-
-  const anomalies = useAsync(
-    () =>
-      api.listAnomalies({
-        limit: LIMIT,
-        offset,
-        band: band || undefined,
-        min_score: minScore ? Number(minScore) : undefined,
-        user_id: userId ? Number(userId) : undefined,
-      }),
-    [band, minScore, userId, offset],
+  const visits = useAsync(
+    () => api.listAnomalies({ limit: LIMIT, offset, band: level === "ALL" ? undefined : (level as Band) }),
+    [level, offset],
   );
-
-  function updateFilter(setter: (v: string) => void, value: string) {
-    setter(value);
-    setOffset(0);
-  }
-
-  const hasFilters = band || minScore || userId;
 
   return (
     <div>
       <header className="page-header">
         <div>
-          <h1 className="page-header__title">Anomalies</h1>
+          <h1 className="page-header__title">Strange visits</h1>
           <p className="page-header__subtitle">
-            Sessions ranked by anomaly score, highest first. The ground truth column is answer-key
-            information from the synthetic data generator &mdash; the detector never uses it.
+            The strangest ones are at the top. Press “See why” on any visit.
           </p>
         </div>
       </header>
 
-      <div className="filter-bar">
-        <div className="filter-field">
-          <label className="type-label" htmlFor="f-band">Band</label>
-          <select id="f-band" value={band} onChange={(e) => updateFilter(setBand, e.target.value)}>
-            <option value="">Any</option>
-            {BANDS.map((b) => (
-              <option key={b} value={b}>
-                {b.replace("_", " ")}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="filter-field">
-          <label className="type-label" htmlFor="f-min">Min score</label>
-          <input
-            id="f-min"
-            type="number"
-            min={0}
-            max={1}
-            step={0.05}
-            placeholder="0.00"
-            value={minScore}
-            onChange={(e) => updateFilter(setMinScore, e.target.value)}
-          />
-        </div>
-        <div className="filter-field">
-          <label className="type-label" htmlFor="f-user">User ID</label>
-          <input
-            id="f-user"
-            type="number"
-            placeholder="any"
-            value={userId}
-            onChange={(e) => updateFilter(setUserId, e.target.value)}
-          />
-        </div>
-        {hasFilters && (
+      <div className="chips" role="group" aria-label="Choose which visits to show">
+        {CHOICES.map((c) => (
           <button
-            className="filter-reset"
+            key={c.value}
+            className="chip"
+            aria-pressed={level === c.value}
             onClick={() => {
-              setBand("");
-              setMinScore("");
-              setUserId("");
               setOffset(0);
+              setParams({ level: c.value }, { replace: true });
             }}
           >
-            Clear filters
+            {c.label}
           </button>
-        )}
+        ))}
       </div>
 
-      {anomalies.loading && <LoadingBlock label="Ranking sessions" />}
-      {anomalies.error && <ErrorBlock message={anomalies.error} />}
-      {anomalies.data && anomalies.data.items.length === 0 && (
-        <EmptyBlock message="No scored sessions match these filters." />
-      )}
-
-      {anomalies.data && anomalies.data.items.length > 0 && (
+      {visits.loading && <LoadingBlock label="Loading visits" />}
+      {visits.error && <ErrorBlock message={visits.error} />}
+      {visits.data?.items.length === 0 && <EmptyBlock message="There are no visits of this kind." />}
+      {visits.data && visits.data.items.length > 0 && (
         <>
           <div className="scroll-x">
-            <table className="table table--clickable">
+            <table className="table table--cards">
               <thead>
                 <tr>
-                  <th>Session</th>
-                  <th>User</th>
-                  <th>Scored</th>
-                  <th>Severity</th>
-                  <th style={{ width: "12rem" }}>Score</th>
-                  <th className="num">Anomaly score</th>
-                  <th className="num">Verdict</th>
-                  <th>Ground truth</th>
+                  <th>Person</th>
+                  <th>When</th>
+                  <th>Result</th>
+                  <th>How strange (0–100)</th>
+                  <th><span className="sr-only">Open</span></th>
+                  <th>Kind of user</th>
                 </tr>
               </thead>
               <tbody>
-                {anomalies.data.items.map((a) => (
-                  <tr
-                    key={a.session_id}
-                    {...clickableRowProps(
-                      () => navigate(`/anomalies/${a.session_id}`),
-                      `View anomaly detail for session ${a.session_id}`,
-                    )}
-                  >
-                    <td className="type-mono">#{a.session_id}</td>
-                    <td>{a.username}</td>
-                    <td>{formatDateTime(a.scored_at)}</td>
-                    <td>
-                      <SeverityMarker band={a.band} showLabel={false} />
-                    </td>
-                    <td>
-                      <ScoreScale score={a.anomaly_score} compact />
-                    </td>
-                    <td className="num">{a.anomaly_score.toFixed(3)}</td>
-                    <td className="num">{a.prediction === 1 ? "Flagged" : "Normal"}</td>
-                    <td className="hairline-left">
-                      {a.ground_truth ? (
-                        <span className="badge">{a.ground_truth.scenario_code}</span>
-                      ) : (
-                        <span className="type-label">&mdash;</span>
-                      )}
-                    </td>
+                {visits.data.items.map((v) => (
+                  <tr key={v.session_id}>
+                    <td><strong>{personName(v.username)}</strong></td>
+                    <td>{formatDateTime(v.started_at)}</td>
+                    <td><LevelTag band={v.band} /></td>
+                    <td data-label="How strange"><Meter score={v.anomaly_score} band={v.band} /></td>
+                    <td><Link to={`/anomalies/${v.session_id}`} className="button button--small">See why</Link></td>
+                    <td>{personType(v.persona)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <Pagination total={anomalies.data.total} limit={LIMIT} offset={offset} onOffsetChange={setOffset} />
+          <Pagination total={visits.data.total} limit={LIMIT} offset={offset} onOffsetChange={setOffset} />
         </>
       )}
     </div>

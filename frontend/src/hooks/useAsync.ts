@@ -37,7 +37,7 @@ export function useAsync<T>(fetcher: () => Promise<T>, deps: unknown[]): AsyncSt
           const message =
             err instanceof ApiError
               ? err.message
-              : "Could not reach the API. Is the backend running?";
+              : "We cannot load this right now. Please check that the app’s server is running, then refresh the page.";
           setState({ data: null, error: message, loading: false });
         }
       });

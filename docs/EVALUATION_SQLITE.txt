@@ -1,0 +1,81 @@
+==========================================================================
+ANOMALY DETECTOR EVALUATION
+==========================================================================
+  model            : iforest, 32 features, seed 42
+  sessions scored  : 3,634
+  labelled anomalies: 140 (3.85% of sessions)
+
+--------------------------------------------------------------------------
+1. OVERALL SCENARIO-VS-NORMAL RANKING
+--------------------------------------------------------------------------
+  ROC AUC           : 0.8668   (0.5 = useless, 1.0 = perfect)
+  Average precision : 0.5405   (random baseline = 0.0385, lift = 14.0x)
+
+--------------------------------------------------------------------------
+3. TOP-K PRECISION / RECALL  (an analyst reviewing the top k)
+--------------------------------------------------------------------------
+       k   precision@k    recall@k
+     140         0.493       0.493  <- k = #anomalies
+     280         0.311       0.621
+      50         0.880       0.314
+     100         0.600       0.429
+     200         0.410       0.586
+
+--------------------------------------------------------------------------
+4. SCORE DISTRIBUTIONS  (normalised 0..1)
+--------------------------------------------------------------------------
+  normal     n= 3494  mean=0.486  p50=0.485  p90=0.876  max=0.992
+  anomalous  n=  140  mean=0.853  p50=0.960  p90=0.996  max=1.000
+
+--------------------------------------------------------------------------
+2/5. PER-SCENARIO DETECTABILITY  (mean percentile rank of its sessions)
+--------------------------------------------------------------------------
+  code  scenario                                n   mean%    min%
+  S03   Excessive Unique Pages                  3   0.999   0.999
+  S09   Excessive Failed Logins                 3   0.998   0.996
+  S04   Repeated Same-Page Activity             3   0.997   0.995
+  S06   Rapid Activity Burst                    3   0.997   0.993
+  S25   Cold-Start Population Deviation         3   0.995   0.992
+  S02   Excessive Downloads                     3   0.990   0.988
+  S13   Sudden Activity After Long Inactivit    3   0.988   0.971
+  S19   Download-to-Browse Ratio Anomaly        3   0.987   0.981
+  S10   Repeated Login-Logout                  24   0.979   0.921
+  S07   Machine-Like Regular Timing             3   0.978   0.959
+  S21   First-Time Section Access               3   0.977   0.958
+  S20   Access Failure Rate Spike               3   0.974   0.961
+  S01   Activity Volume Spike                   3   0.968   0.950
+  S24   Low-and-Slow Composite                  3   0.967   0.950
+  S15   Unexpected Weekend Activity             3   0.958   0.924
+  S23   Multi-Behaviour Deviation               3   0.954   0.906
+  S17   New Device Usage                        3   0.947   0.877
+  S12   Overlapping Sessions                    6   0.940   0.827
+  S22   Rare Navigation Path                    3   0.927   0.875
+  S08   Unusually Long Session                  3   0.926   0.901
+  S14   Unusual Login Time                      3   0.774   0.589
+  S05   Unusual Data Volume                     3   0.760   0.700
+  S11   Too Many Sessions                      32   0.750   0.050
+  S18   Multiple Device Usage                   3   0.599   0.030
+  S16   Sudden Change in Working Hours         15   0.485   0.095
+
+  scenarios with mean percentile >= 0.90: 20/25
+  hardest scenarios (mean < 0.80): S14, S05, S11, S18, S16
+
+--------------------------------------------------------------------------
+6. LEGITIMATE PERSONA DIFFERENCES STAY LOW-SCORED
+--------------------------------------------------------------------------
+  persona         normal sessions   mean score   p90 score
+  moderate                   1230        0.383       0.785
+  heavy                      1626        0.471       0.862
+  night_shift                 138        0.638       0.906
+  light                       500        0.746       0.937
+
+  If per-user normalisation works, every persona's NORMAL sessions
+  should have similar low mean scores - heavy and night_shift users
+  are not anomalies just for being themselves.
+
+==========================================================================
+HONESTY NOTE: labels are SYNTHETIC. These numbers show the detector
+separates injected patterns from the generated baseline - evidence the
+feature representation carries signal, NOT a real-world attack-detection
+claim. This system detects behavioural DEVIATION, nothing more.
+==========================================================================

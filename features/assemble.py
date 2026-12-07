@@ -169,6 +169,69 @@ def fit_population_artifacts(db: DbSession, verbose: bool = False) -> Population
 
 
 # ---------------------------------------------------------------------------
+# One session
+# ---------------------------------------------------------------------------
+def session_features(session, block_a: dict, pages: list[str], baseline, history, artifacts) -> dict:
+    """
+    The 32 features of one session, given only what came before it.
+
+    Used by the batch pipeline below and by live checking, so the two cannot
+    drift apart. Completes `block_a` in place and changes neither `baseline`
+    nor `history`.
+    """
+    started = _utc(session.started_at)
+
+    # Independent guard against out-of-order processing.
+    baseline.assert_can_score(started)
+
+    # These two need history, so they are computed here rather than from the
+    # session alone.
+    block_a["frac_pages_new_to_user"] = compute_novelty(pages, baseline)
+    block_a["transition_rarity"] = artifacts.transitions.score_sequence(pages)
+
+    row = {
+        "session_id": session.id,
+        "user_id": session.user_id,
+        "is_cold_start": baseline.is_cold_start(started),
+        "n_prior_sessions": baseline.n_prior_sessions(started),
+        **block_a,
+        **compute_relative_block(block_a, baseline, started, artifacts.population),
+        **compute_temporal_block(session, baseline, started),
+        **compute_context_block(session, history, baseline, artifacts.population),
+    }
+    validate_feature_row(row)
+    return row
+
+
+def history_of(user_id: int, sessions: list, activities_by_session: dict, artifacts):
+    """
+    Walk one user's finished sessions in time order.
+
+    Returns the (baseline, history) a later session would be compared with.
+    """
+    baseline = UserBaseline(
+        user_id, window_days=BASELINE_WINDOW_DAYS, window_sessions=BASELINE_WINDOW_SESSIONS
+    )
+    history = SessionHistory()
+    for session in sorted(sessions, key=lambda s: (_utc(s.started_at), s.id)):
+        acts = activities_by_session.get(session.id, [])
+        pages = _page_sequence(acts)
+        block_a = extract_within_session(session, acts)
+        session_features(session, block_a, pages, baseline, history, artifacts)
+        baseline.add_session(session, block_a, pages)
+        history.add(session)
+    return baseline, history
+
+
+def new_session_features(session, activities: list, baseline, history, artifacts) -> dict:
+    """Features of a session that is not part of the history yet."""
+    block_a = extract_within_session(session, activities)
+    return session_features(
+        session, block_a, _page_sequence(activities), baseline, history, artifacts
+    )
+
+
+# ---------------------------------------------------------------------------
 # The pipeline
 # ---------------------------------------------------------------------------
 def build_feature_matrix(
@@ -192,9 +255,6 @@ def build_feature_matrix(
 
     if artifacts is None:
         artifacts = fit_population_artifacts(db, verbose=verbose)
-
-    population = artifacts.population
-    transition_model = artifacts.transitions
 
     # ---- Pass 1: Block A (needs no history) ----------------------------
     # frac_pages_new_to_user and transition_rarity are filled in during
@@ -230,34 +290,9 @@ def build_feature_matrix(
         history = SessionHistory()
 
         for session in user_sessions:
-            started = _utc(session.started_at)
-
-            # Independent guard against out-of-order processing.
-            baseline.assert_can_score(started)
-
             block_a = dict(block_a_by_session[session.id])
             pages = pages_by_session[session.id]
-
-            # These two need history, so they are computed here rather than
-            # in pass 1.
-            block_a["frac_pages_new_to_user"] = compute_novelty(pages, baseline)
-            block_a["transition_rarity"] = transition_model.score_sequence(pages)
-
-            block_b = compute_relative_block(block_a, baseline, started, population)
-            block_c = compute_temporal_block(session, baseline, started)
-            block_d = compute_context_block(session, history, baseline, population)
-
-            row = {
-                "session_id": session.id,
-                "user_id": user_id,
-                "is_cold_start": baseline.is_cold_start(started),
-                "n_prior_sessions": baseline.n_prior_sessions(started),
-                **block_a,
-                **block_b,
-                **block_c,
-                **block_d,
-            }
-            validate_feature_row(row)
+            row = session_features(session, block_a, pages, baseline, history, artifacts)
             rows.append(row)
 
             # ---- ONLY NOW does this session become history --------------

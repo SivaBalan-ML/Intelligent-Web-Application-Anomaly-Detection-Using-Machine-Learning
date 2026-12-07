@@ -50,18 +50,14 @@ select {
 /* --------------------------------------------------------------------- */
 
 .type-label {
-  font-size: 0.6875rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
   color: var(--ink-faint);
 }
 
 .type-metric {
-  font-family: var(--font-mono);
-  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .type-mono {
@@ -124,4 +120,12 @@ button {
   background: var(--rule-strong);
   border: 2px solid var(--paper);
   border-radius: 999px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

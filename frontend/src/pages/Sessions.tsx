@@ -1,147 +1,81 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { useAsync } from "../hooks/useAsync";
-import { SeverityMarker } from "../components/SeverityMarker";
+import { LevelTag } from "../components/Level";
 import { Pagination } from "../components/Pagination";
-import { LoadingBlock, ErrorBlock, EmptyBlock } from "../components/StateBlock";
-import { formatDateTime, formatDuration, titleCase } from "../lib/format";
-import { clickableRowProps } from "../lib/a11y";
+import { EmptyBlock, ErrorBlock, LoadingBlock } from "../components/StateBlock";
+import { formatDateTime, formatDuration } from "../lib/format";
+import { personName, personType } from "../lib/plain";
 
-const LIMIT = 25;
-const PERSONAS = ["light", "moderate", "heavy", "night_shift"];
+const LIMIT = 15;
+const KINDS = ["", "light", "moderate", "heavy", "night_shift"];
 
 export function Sessions() {
-  const [userId, setUserId] = useState("");
-  const [isActive, setIsActive] = useState("");
-  const [persona, setPersona] = useState("");
+  const [kind, setKind] = useState("");
   const [offset, setOffset] = useState(0);
-  const navigate = useNavigate();
-
-  const sessions = useAsync(
-    () =>
-      api.listSessions({
-        limit: LIMIT,
-        offset,
-        user_id: userId ? Number(userId) : undefined,
-        is_active: isActive ? isActive === "true" : undefined,
-        persona: persona || undefined,
-      }),
-    [userId, isActive, persona, offset],
+  const visits = useAsync(
+    () => api.listSessions({ limit: LIMIT, offset, persona: kind || undefined }),
+    [kind, offset],
   );
-
-  function updateFilter(setter: (v: string) => void, value: string) {
-    setter(value);
-    setOffset(0);
-  }
-
-  const hasFilters = userId || isActive || persona;
 
   return (
     <div>
       <header className="page-header">
         <div>
-          <h1 className="page-header__title">Sessions</h1>
-          <p className="page-header__subtitle">
-            Every recorded session, scored or not. Click a row for its full feature vector.
-          </p>
+          <h1 className="page-header__title">All visits</h1>
+          <p className="page-header__subtitle">Every time someone used the website, newest first.</p>
         </div>
       </header>
 
-      <div className="filter-bar">
-        <div className="filter-field">
-          <label className="type-label" htmlFor="f-user">User ID</label>
-          <input
-            id="f-user"
-            type="number"
-            placeholder="any"
-            value={userId}
-            onChange={(e) => updateFilter(setUserId, e.target.value)}
-          />
-        </div>
-        <div className="filter-field">
-          <label className="type-label" htmlFor="f-active">Status</label>
-          <select id="f-active" value={isActive} onChange={(e) => updateFilter(setIsActive, e.target.value)}>
-            <option value="">Any</option>
-            <option value="true">Active</option>
-            <option value="false">Closed</option>
-          </select>
-        </div>
-        <div className="filter-field">
-          <label className="type-label" htmlFor="f-persona">Persona</label>
-          <select id="f-persona" value={persona} onChange={(e) => updateFilter(setPersona, e.target.value)}>
-            <option value="">Any</option>
-            {PERSONAS.map((p) => (
-              <option key={p} value={p}>
-                {titleCase(p)}
-              </option>
-            ))}
-          </select>
-        </div>
-        {hasFilters && (
+      <div className="chips" role="group" aria-label="Choose a kind of user">
+        {KINDS.map((k) => (
           <button
-            className="filter-reset"
+            key={k || "all"}
+            className="chip"
+            aria-pressed={kind === k}
             onClick={() => {
-              setUserId("");
-              setIsActive("");
-              setPersona("");
+              setKind(k);
               setOffset(0);
             }}
           >
-            Clear filters
+            {k ? personType(k) : "Everyone"}
           </button>
-        )}
+        ))}
       </div>
 
-      {sessions.loading && <LoadingBlock label="Querying sessions" />}
-      {sessions.error && <ErrorBlock message={sessions.error} />}
-      {sessions.data && sessions.data.items.length === 0 && (
-        <EmptyBlock message="No sessions match these filters." />
-      )}
-
-      {sessions.data && sessions.data.items.length > 0 && (
+      {visits.loading && <LoadingBlock label="Loading visits" />}
+      {visits.error && <ErrorBlock message={visits.error} />}
+      {visits.data?.items.length === 0 && <EmptyBlock message="No visits found." />}
+      {visits.data && visits.data.items.length > 0 && (
         <>
           <div className="scroll-x">
-            <table className="table table--clickable">
+            <table className="table table--cards">
               <thead>
                 <tr>
-                  <th>Session</th>
-                  <th>User</th>
-                  <th>Persona</th>
-                  <th>Started</th>
-                  <th>Status</th>
-                  <th className="num">Duration</th>
-                  <th className="num">Activities</th>
-                  <th>Source</th>
-                  <th className="num">Score</th>
+                  <th>Person</th>
+                  <th>When</th>
+                  <th>Result</th>
+                  <th><span className="sr-only">Open</span></th>
+                  <th>Stayed</th>
+                  <th className="num">Clicks and actions</th>
                 </tr>
               </thead>
               <tbody>
-                {sessions.data.items.map((s) => (
-                  <tr
-                    key={s.session_id}
-                    {...clickableRowProps(
-                      () => navigate(`/sessions/${s.session_id}`),
-                      `View session ${s.session_id} detail`,
-                    )}
-                  >
-                    <td className="type-mono">#{s.session_id}</td>
-                    <td>{s.username}</td>
-                    <td>{titleCase(s.persona)}</td>
-                    <td>{formatDateTime(s.started_at)}</td>
-                    <td>{s.is_active ? "Active" : "Closed"}</td>
-                    <td className="num">{formatDuration(s.duration_minutes)}</td>
-                    <td className="num">{s.activity_count.toLocaleString()}</td>
-                    <td>{s.source}</td>
-                    <td className="num">
-                      {s.band ? <SeverityMarker band={s.band} showLabel={false} /> : <span className="type-label">unscored</span>}
-                    </td>
+                {visits.data.items.map((v) => (
+                  <tr key={v.session_id}>
+                    <td><strong>{personName(v.username)}</strong></td>
+                    <td>{formatDateTime(v.started_at)}</td>
+                    <td><LevelTag band={v.band} /></td>
+                    <td><Link to={`/sessions/${v.session_id}`} className="button button--small">Open</Link></td>
+                    <td data-label="Stayed">{formatDuration(v.duration_minutes)}</td>
+                    <td className="num" data-label="Clicks and actions">{v.activity_count}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <Pagination total={sessions.data.total} limit={LIMIT} offset={offset} onOffsetChange={setOffset} />
+          <Pagination total={visits.data.total} limit={LIMIT} offset={offset} onOffsetChange={setOffset} />
         </>
       )}
     </div>

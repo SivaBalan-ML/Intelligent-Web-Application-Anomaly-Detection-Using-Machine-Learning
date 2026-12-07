@@ -23,3 +23,7 @@ artifacts/
 .idea/
 Thumbs.db
 desktop.ini
+
+# Project database and local backups
+data/*.db
+_backup_*/

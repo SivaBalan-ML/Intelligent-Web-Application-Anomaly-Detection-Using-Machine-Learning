@@ -15,14 +15,22 @@ hand-built rows that skip the parts it actually depends on.
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from api.dependencies import get_db
 from api.main import app
-from app.models import AnomalyResult, ScenarioLabel, Session, SessionFeature
+from api.routers.live import get_models
+from api.shop import PRACTICE_PASSWORD, clock_gap, shop
+from app.models import Activity, AnomalyResult, ScenarioLabel, Session, SessionFeature
 from detector.dataset import load_model_input
 from detector.model import AnomalyDetector, DetectorConfig
-from features.assemble import build_feature_matrix, fit_population_artifacts
+from features.assemble import (
+    build_feature_matrix,
+    fit_population_artifacts,
+    history_of,
+    load_sessions_and_activities,
+    new_session_features,
+)
 from features.spec import FEATURE_NAMES
 
 
@@ -288,3 +296,160 @@ def test_user_detail_404_for_missing_user(client, scored_db):
 def test_cors_headers_present_for_allowed_origin(client, scored_db):
     resp = client.get("/api/summary", headers={"Origin": "http://localhost:5173"})
     assert resp.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+# ---------------------------------------------------------------------------
+# Data-science views
+# ---------------------------------------------------------------------------
+def test_data_profile_counts_and_checks(client, scored_db, db):
+    body = client.get("/api/data-profile").json()
+    assert len(body["features"]) == len(FEATURE_NAMES)
+    total = sum(d["count"] for d in body["daily_activity"])
+    assert total == sum(t["count"] for t in body["activity_types"])
+    assert all(c["failed"] == 0 for c in body["checks"])
+
+
+def test_score_profile_histogram_covers_every_session(client, scored_db):
+    body = client.get("/api/score-profile").json()
+    assert sum(b["count"] for b in body["histogram"]) == scored_db["n_sessions"]
+
+
+def test_comparison_only_uses_earlier_sessions(client, scored_db, db):
+    first = db.execute(select(Session).order_by(Session.started_at)).scalars().first()
+    body = client.get(f"/api/sessions/{first.id}/comparison").json()
+    assert body["earlier_sessions"] == 0
+    assert all(c["usual"] is None for c in body["changes"])
+
+
+def test_evaluation_reports_the_labelled_case(client, scored_db):
+    body = client.get("/api/evaluation").json()
+    assert body["available"] is True
+    assert body["labelled"] == 1
+    assert [c["code"] for c in body["cases"]] == ["S01"]
+
+
+# ---------------------------------------------------------------------------
+# Live checking
+# ---------------------------------------------------------------------------
+@pytest.fixture
+def live_client(client, scored_db, db):
+    """The API with a small detector trained on the test data."""
+    data = load_model_input(db)
+    detector = AnomalyDetector(DetectorConfig(random_seed=42)).fit(data.X, FEATURE_NAMES)
+    models = (fit_population_artifacts(db), detector)
+    app.dependency_overrides[get_models] = lambda: models
+    return client
+
+
+def _row_counts(db):
+    return [db.execute(select(func.count()).select_from(m)).scalar_one() for m in (Session, Activity, AnomalyResult)]
+
+
+def test_live_features_match_the_batch_pipeline(db, scored_db):
+    """Live checking must see a past visit exactly as the batch pipeline did."""
+    artifacts = fit_population_artifacts(db)
+    stored = {r["session_id"]: r for r in build_feature_matrix(db, artifacts=artifacts)}
+    sessions, activities = load_sessions_and_activities(db)
+    target = max(sessions, key=lambda s: (s.started_at, s.id))
+    earlier = [s for s in sessions if s.user_id == target.user_id and s.id != target.id]
+
+    baseline, history = history_of(target.user_id, earlier, activities, artifacts)
+    row = new_session_features(target, activities[target.id], baseline, history, artifacts)
+
+    for name in FEATURE_NAMES:
+        assert row[name] == pytest.approx(stored[target.id][name]), name
+
+
+def test_live_try_adds_actions_without_saving_anything(live_client, db):
+    person = live_client.get("/api/live/people").json()[0]
+    before = _row_counts(db)
+
+    plain = live_client.get("/api/live/try", params={"user_id": person["user_id"]}).json()
+    tricked = live_client.get(
+        "/api/live/try",
+        params={"user_id": person["user_id"], "do": ["wrong_password", "file:q1-report.pdf"]},
+    ).json()
+
+    assert tricked["activity_count"] == plain["activity_count"] + 9
+    assert tricked["features"]["n_failed_logins"] == plain["features"]["n_failed_logins"] + 8
+    assert sum(e["added"] for e in tricked["events"]) == 9
+    assert 0.0 <= tricked["anomaly_score"] <= 1.0
+    assert _row_counts(db) == before
+
+
+def test_live_visitor_is_checked_and_not_saved(live_client, db):
+    before = _row_counts(db)
+    body = live_client.get("/api/live/visit").json()
+    assert body["band"] in {"NORMAL", "SLIGHTLY_UNUSUAL", "HIGHLY_UNUSUAL"}
+    assert set(body["features"]) == set(FEATURE_NAMES)
+    assert _row_counts(db) == before
+
+
+def test_live_try_unknown_user_returns_404(live_client):
+    assert live_client.get("/api/live/try", params={"user_id": 999999999}).status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# Practice shop
+# ---------------------------------------------------------------------------
+@pytest.fixture
+def shop_client(live_client):
+    shop.clear()
+    yield live_client
+    shop.clear()
+
+
+def _sign_in(client, password=PRACTICE_PASSWORD, **extra):
+    user_id = client.get("/api/shop/customers").json()[0]["user_id"]
+    return client.post("/api/shop/login", json={"user_id": user_id, "password": password, **extra}).json()
+
+
+def test_shop_clicks_are_added_to_the_visit_and_not_saved(shop_client, db):
+    before = _row_counts(db)
+    visit = _sign_in(shop_client)["visit"]
+    url = f"/api/shop/visits/{visit['id']}/click"
+    shop_client.post(url, json={"action": "page:/search", "label": "Searched: trail"})
+    body = shop_client.post(url, json={"action": "file:database-backup.zip"}).json()
+
+    assert body["status"] == "shopping"
+    assert [e["target"] for e in body["events"]] == ["/search", "database-backup.zip"]
+    assert [e["label"] for e in body["events"]] == ["Searched: trail", None]
+    assert body["activity_count"] == body["usual_actions"] + 2
+    assert len(body["scores"]) == 3
+    assert shop_client.get("/api/shop/visits").json()[0]["id"] == visit["id"]
+    assert _row_counts(db) == before
+
+
+def test_shop_wrong_password_joins_the_visit_that_follows(shop_client):
+    wrong = _sign_in(shop_client, password="guess")
+    assert wrong["ok"] is False and wrong["visit"]["status"] == "signing_in"
+    right = _sign_in(shop_client)
+    assert right["visit"]["id"] == wrong["visit"]["id"]
+    assert right["visit"]["features"]["n_failed_logins"] >= 1
+
+
+def test_shop_owner_can_end_a_visit(shop_client):
+    visit_id = _sign_in(shop_client)["visit"]["id"]
+    assert shop_client.post(f"/api/shop/visits/{visit_id}/block").json()["status"] == "blocked"
+    refused = shop_client.post(f"/api/shop/visits/{visit_id}/click", json={"action": "page:/search"})
+    assert refused.status_code == 409
+
+
+def test_shop_rejects_unknown_actions_and_visits(shop_client):
+    visit_id = _sign_in(shop_client)["visit"]["id"]
+    assert shop_client.post(f"/api/shop/visits/{visit_id}/click", json={"action": "page:/nowhere"}).status_code == 422
+    assert shop_client.get("/api/shop/visits/999999").status_code == 404
+
+
+def test_shop_clock_is_stretched_and_capped():
+    assert clock_gap(5) == 60
+    assert clock_gap(3600) == clock_gap(8)
+    assert clock_gap(0) > 0
+
+
+def test_cors_allows_the_shop_to_post(client):
+    resp = client.options(
+        "/api/shop/login",
+        headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST"},
+    )
+    assert resp.status_code == 200

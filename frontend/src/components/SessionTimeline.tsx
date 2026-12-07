@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import type { RecentSession } from "../api/types";
 import { formatDateTime } from "../lib/format";
+import { LEVELS } from "../lib/plain";
 import "./SessionTimeline.css";
 
 function markerColor(session: RecentSession): string {
@@ -23,7 +24,7 @@ export function SessionTimeline({ sessions }: { sessions: RecentSession[] }) {
   );
 
   if (chronological.length === 0) {
-    return <div className="type-label">No sessions recorded.</div>;
+    return <div className="type-label">No visits yet.</div>;
   }
 
   return (
@@ -31,14 +32,12 @@ export function SessionTimeline({ sessions }: { sessions: RecentSession[] }) {
       <div className="timeline__axis" />
       <div className="timeline__marks">
         {chronological.map((s) => {
-          const radius = s.anomaly_score != null ? 4 + s.anomaly_score * 6 : 3;
+          const radius = s.anomaly_score != null ? 3 + s.anomaly_score * 4.5 : 3;
           return (
             <button
               key={s.session_id}
               className="timeline__mark"
-              title={`#${s.session_id} · ${formatDateTime(s.started_at)}${
-                s.anomaly_score != null ? ` · score ${s.anomaly_score.toFixed(3)}` : " · unscored"
-              }`}
+              title={`${formatDateTime(s.started_at)} · ${s.band ? LEVELS[s.band].word : "Not checked"}`}
               onClick={() => navigate(`/sessions/${s.session_id}`)}
             >
               <svg width="16" height="16" viewBox="0 0 16 16">

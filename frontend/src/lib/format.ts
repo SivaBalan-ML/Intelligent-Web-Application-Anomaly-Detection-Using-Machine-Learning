@@ -1,5 +1,10 @@
+/** The API stores UTC; SQLite returns it without a zone marker, so add one. */
+function parseTime(iso: string): Date {
+  return new Date(/(Z|[+-]\d\d:?\d\d)$/.test(iso) ? iso : `${iso}Z`);
+}
+
 export function formatDateTime(iso: string): string {
-  const d = new Date(iso);
+  const d = parseTime(iso);
   return d.toLocaleString(undefined, {
     month: "short",
     day: "2-digit",
@@ -9,7 +14,7 @@ export function formatDateTime(iso: string): string {
 }
 
 export function formatDate(iso: string): string {
-  const d = new Date(iso);
+  const d = parseTime(iso);
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "2-digit" });
 }
 

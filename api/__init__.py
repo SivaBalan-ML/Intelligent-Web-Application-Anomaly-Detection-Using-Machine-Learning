@@ -1,5 +1,5 @@
 """
-Phase 4 - read-only REST API over the existing PostgreSQL data.
+Phase 4 - read-only REST API over the existing project data.
 
 This package exposes what Phases 1-3 already computed and stored: sessions,
 activities, users, and the persisted Isolation Forest scores in

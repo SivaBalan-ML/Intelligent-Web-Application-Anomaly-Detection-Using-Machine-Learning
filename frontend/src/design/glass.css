@@ -1,0 +1,275 @@
+/*
+  Frosted glass and motion, layered over the base design. Imported after every
+  component stylesheet so it can restyle surfaces without editing each page.
+  Delete the import in main.tsx to return to the flat version.
+*/
+
+:root {
+  --glass: rgb(255 255 255 / 0.58);
+  --glass-strong: rgb(255 255 255 / 0.78);
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-shadow: 0 1px 2px rgb(24 33 66 / 0.05), 0 14px 34px -18px rgb(24 33 66 / 0.28);
+  --glass-shadow-lift: 0 2px 4px rgb(24 33 66 / 0.06), 0 26px 46px -20px rgb(24 33 66 / 0.38);
+  --frost: blur(18px) saturate(160%);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Soft colour behind the glass: without it there is nothing to frost */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -12vmax;
+  z-index: -1;
+  background:
+    radial-gradient(34vmax 30vmax at 18% 22%, rgb(86 128 255 / 0.34), transparent 70%),
+    radial-gradient(30vmax 28vmax at 84% 18%, rgb(255 138 87 / 0.28), transparent 70%),
+    radial-gradient(36vmax 30vmax at 70% 82%, rgb(66 200 160 / 0.24), transparent 70%),
+    radial-gradient(28vmax 26vmax at 16% 86%, rgb(160 130 255 / 0.2), transparent 70%);
+  animation: drift 28s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(4vmax, -3vmax, 0) scale(1.06);
+  }
+}
+
+/* ------------------------------------------------------------------ boxes */
+.panel,
+.metric,
+.state-block,
+.content > div > .scroll-x,
+.nav {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
+.panel .metric {
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.metric--flag {
+  background: rgb(18 19 23 / 0.84);
+  border-color: rgb(255 255 255 / 0.18);
+}
+.metric,
+.module {
+  transition: translate 220ms var(--ease), box-shadow 220ms var(--ease), background-color 220ms var(--ease);
+}
+.metric:hover,
+.module:hover {
+  translate: 0 -4px;
+  box-shadow: var(--glass-shadow-lift);
+}
+.module:hover {
+  transform: none;
+  background: var(--glass-strong);
+}
+.module__action {
+  transition: letter-spacing 220ms var(--ease);
+}
+.module:hover .module__action {
+  letter-spacing: 0.02em;
+}
+.table--clickable tbody tr:hover,
+.histo__slot,
+.bars__track,
+.roc__frame {
+  transition: background-color 160ms var(--ease);
+}
+.table--clickable tbody tr:hover {
+  background: rgb(255 255 255 / 0.75);
+}
+.bars__track,
+.histo__slot {
+  background: rgb(255 255 255 / 0.55);
+}
+.histo__slot:hover {
+  background: rgb(37 84 217 / 0.1);
+}
+
+/* ---------------------------------------------------------------- buttons */
+.button,
+.pagination__btn,
+.nav__link--active,
+.nav__link--active:hover {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 10px 22px -12px rgb(18 19 23 / 0.55);
+}
+.button,
+.nav__link--active,
+.nav__link--active:hover {
+  background: rgb(18 19 23 / 0.82);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
+.nav__link {
+  border: 1px solid transparent;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+}
+.nav__link:hover {
+  background: rgb(255 255 255 / 0.75);
+}
+.pagination__btn,
+.filter-field select,
+.filter-field input {
+  background: var(--glass);
+  border-color: var(--glass-edge);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
+.filter-field select,
+.filter-field input {
+  box-shadow: 0 0 0 1px rgb(24 33 66 / 0.08);
+}
+.button,
+.pagination__btn {
+  transition: translate 180ms var(--ease), background-color 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+.button:hover,
+.pagination__btn:not(:disabled):hover {
+  translate: 0 -2px;
+}
+.button:hover {
+  background: rgb(37 84 217 / 0.9);
+}
+.button:active,
+.pagination__btn:not(:disabled):active {
+  translate: 0 0;
+  scale: 0.97;
+}
+/* A single light sweep across the main buttons on hover */
+.button::after,
+.pagination__btn::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 40%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.4), transparent);
+  pointer-events: none;
+}
+.button:hover::after,
+.pagination__btn:not(:disabled):hover::after {
+  left: 130%;
+  transition: left 600ms var(--ease);
+}
+
+.brand__mark {
+  background: rgb(18 19 23 / 0.85);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 10px 20px -10px rgb(18 19 23 / 0.5);
+}
+.brand__mark i {
+  transform-origin: bottom;
+}
+.brand:hover .brand__mark i {
+  animation: tick 700ms var(--ease);
+}
+.brand:hover .brand__mark i:nth-child(2) { animation-delay: 80ms; }
+.brand:hover .brand__mark i:nth-child(3) { animation-delay: 160ms; }
+@keyframes tick {
+  50% { transform: scaleY(1.35); }
+}
+.status__dot--ok {
+  animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgb(17 129 91 / 0.5); }
+  70%, 100% { box-shadow: 0 0 0 7px rgb(17 129 91 / 0); }
+}
+
+/* ----------------------------------------------------------------- motion */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+}
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+}
+@keyframes wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.page-header,
+.subnav,
+.panel,
+.metric,
+.filter-bar,
+.content > div > .scroll-x {
+  animation: rise 560ms var(--ease) backwards;
+}
+.metric:nth-child(2) { animation-delay: 70ms; }
+.metric:nth-child(3) { animation-delay: 140ms; }
+.metric:nth-child(4) { animation-delay: 210ms; }
+.metric:nth-child(5) { animation-delay: 280ms; }
+.grid > :nth-child(1) { animation-delay: 140ms; }
+.grid > :nth-child(2) { animation-delay: 220ms; }
+.grid > :nth-child(3) { animation-delay: 300ms; }
+
+.table tbody tr {
+  animation: rise 420ms var(--ease) backwards;
+}
+.table tbody tr:nth-child(2) { animation-delay: 40ms; }
+.table tbody tr:nth-child(3) { animation-delay: 80ms; }
+.table tbody tr:nth-child(4) { animation-delay: 120ms; }
+.table tbody tr:nth-child(5) { animation-delay: 160ms; }
+.table tbody tr:nth-child(6) { animation-delay: 200ms; }
+.table tbody tr:nth-child(n + 7) { animation-delay: 240ms; }
+
+.bars__fill {
+  transform-origin: left;
+  animation: grow-x 900ms var(--ease) 250ms backwards;
+}
+.histo__bar {
+  transform-origin: bottom;
+  animation: grow-y 800ms var(--ease) backwards;
+}
+.histo__slot:nth-child(3n + 2) .histo__bar { animation-delay: 90ms; }
+.histo__slot:nth-child(3n) .histo__bar { animation-delay: 180ms; }
+.area svg,
+.roc svg {
+  animation: wipe 1300ms var(--ease) 200ms backwards;
+}
+.score-scale__needle {
+  animation: needle 900ms var(--ease) 300ms backwards;
+}
+@keyframes needle {
+  from { left: 0; }
+}
+.zbar__fill {
+  animation: grow-x 700ms var(--ease) backwards;
+}
+.timeline__mark {
+  animation: rise 500ms var(--ease) backwards;
+}
+.timeline__mark:nth-child(even) { animation-delay: 120ms; }
+
+/* Browsers without backdrop blur get near-solid surfaces */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: rgb(255 255 255 / 0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  body::before {
+    display: none;
+  }
+}

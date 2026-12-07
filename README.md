@@ -31,7 +31,7 @@ needs machine learning rather than an `if` statement.
 | Software | Version used | Notes |
 |---|---|---|
 | Python | 3.13 | `py --version` |
-| PostgreSQL | 18.6 | must be running |
+| SQLite | built into Python | nothing to install or start |
 | Git | any recent | |
 
 ---
@@ -45,38 +45,26 @@ py -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 2. Create the PostgreSQL database
+### 2. Build the database
 
-`psql` is usually not on PATH on Windows, so call it by full path:
-
-```powershell
-& "C:\Program Files\PostgreSQL\18\bin\createdb.exe" -U postgres anomaly_db
-```
-
-It will prompt for the `postgres` password you set during installation.
-
-### 3. Configure the connection
+The database is one SQLite file, `data/anomaly.db`, created automatically.
+Run these in order from the project root:
 
 ```powershell
-Copy-Item .env.example .env
+.venv\Scripts\python.exe -m data_generator.seed --reset
+.venv\Scripts\python.exe -m scripts.build_features --refit
+.venv\Scripts\python.exe -m scripts.train_detector
+.venv\Scripts\python.exe -m scripts.evaluate_detector
 ```
 
-Then open `.env` and replace `YOUR_PASSWORD_HERE` with your PostgreSQL password:
-
-```
-DATABASE_URL=postgresql+psycopg://postgres:mypassword@localhost:5432/anomaly_db
-```
-
-`.env` is in `.gitignore`, so the password is never committed.
-
-### 4. Create the tables
+### 3. Run the dashboard
 
 ```powershell
-.venv\Scripts\python.exe -m scripts.init_db
+.venv\Scripts\python.exe -m uvicorn api.main:app --port 8000
+npm run dev --prefix frontend
 ```
 
-This checks the connection and creates all six tables. If it cannot connect it
-prints exactly what to check.
+Then open <http://localhost:5173>.
 
 ---
 
@@ -145,11 +133,11 @@ pre-made CSV file.
 ```
 
 36 tests. They run against a temporary SQLite file, so they work on any
-machine without needing database credentials. To run them against PostgreSQL
+machine without needing database credentials. To run them against another database
 instead:
 
 ```powershell
-$env:TEST_DATABASE_URL="postgresql+psycopg://postgres:mypassword@localhost:5432/anomaly_test"
+$env:TEST_DATABASE_URL="sqlite:///C:/temp/anomaly_test.db"
 .venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
@@ -320,8 +308,8 @@ relationships are visible, but nothing writes to it yet.
 ## Troubleshooting
 
 **`FAILED to connect to the database`**
-Check the `postgresql-x64-18` service is running (Windows Services), that
-`anomaly_db` exists, and that the password in `.env` is correct.
+Check that the `data/` folder is writable. If the project is in OneDrive, keep
+the folder set to "Always keep on this device".
 
 **`ModuleNotFoundError: No module named 'app'`**
 Run commands from the project root using `-m`, e.g.

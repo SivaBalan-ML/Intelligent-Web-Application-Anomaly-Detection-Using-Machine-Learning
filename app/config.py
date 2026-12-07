@@ -21,13 +21,13 @@ load_dotenv(PROJECT_ROOT / ".env")
 # --------------------------------------------------------------------------
 # Database
 # --------------------------------------------------------------------------
-# PostgreSQL is the real target. We fall back to a local SQLite file only so
-# that the test suite can run on a machine where PostgreSQL is not configured
-# yet - the SQLAlchemy models are identical either way.
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@localhost:5432/anomaly_db",
-)
+# The project database is a single SQLite file inside the project, so nothing
+# has to be installed or started. SQLAlchemy keeps the models portable: set
+# DATABASE_URL in .env to use a server database instead.
+DEFAULT_SQLITE_PATH = PROJECT_ROOT / "data" / "anomaly.db"
+DEFAULT_SQLITE_PATH.parent.mkdir(exist_ok=True)
+
+DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{DEFAULT_SQLITE_PATH.as_posix()}"
 
 SQL_ECHO = os.getenv("SQL_ECHO", "0") == "1"
 

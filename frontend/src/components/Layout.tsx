@@ -1,66 +1,75 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api/client";
 import { useAsync } from "../hooks/useAsync";
 import "./Layout.css";
 
-const NAV = [
-  { to: "/", label: "Overview", n: "01", end: true },
-  { to: "/sessions", label: "Sessions", n: "02" },
-  { to: "/anomalies", label: "Anomalies", n: "03" },
-  { to: "/users", label: "Users", n: "04" },
+const VISIT_TABS = [
+  { to: "/anomalies", label: "Strange visits" },
+  { to: "/sessions", label: "All visits" },
 ];
 
 export function Layout() {
   const health = useAsync(() => api.health(), []);
-  const summary = useAsync(() => api.summary(), []);
+  const { pathname } = useLocation();
+  const inVisits = VISIT_TABS.some((t) => pathname.startsWith(t.to));
+  const onList = VISIT_TABS.some((t) => pathname === t.to);
+  const connected = health.data?.database === "connected";
 
-  const connected = health.data?.status === "ok" && health.data.database === "connected";
+  const navClass = ({ isActive }: { isActive: boolean }) =>
+    isActive ? "nav__link nav__link--active" : "nav__link";
 
   return (
     <div className="shell">
-      <nav className="rail">
-        <div className="rail__brand">
-          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
-            <line x1="4" y1="24" x2="14" y2="24" stroke="var(--ink)" strokeWidth="2.5" />
-            <line x1="14" y1="24" x2="20" y2="10" stroke="var(--ink)" strokeWidth="2.5" />
-            <line x1="20" y1="10" x2="28" y2="10" stroke="var(--band-high)" strokeWidth="2.5" />
-            <circle cx="20" cy="10" r="2.5" fill="var(--band-high)" />
-          </svg>
-          <div>
-            <div className="rail__wordmark">DEVIANCE</div>
-            <div className="rail__tagline">baseline deviation monitor</div>
-          </div>
-        </div>
+      <header className="topbar">
+        <Link to="/" className="brand">
+          <span className="brand__mark" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>
+            <span className="brand__name">Deviance</span>
+            <span className="brand__sub">Spots strange website visits</span>
+          </span>
+        </Link>
 
-        <ul className="rail__nav">
-          {NAV.map((item) => (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) => (isActive ? "rail__link rail__link--active" : "rail__link")}
-              >
-                <span className="rail__index">{item.n}</span>
-                <span>{item.label}</span>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+        <nav className="nav" aria-label="Main">
+          <NavLink to="/" end className={navClass}>Live</NavLink>
+          <NavLink to="/shop-watch" className={navClass}>Shop</NavLink>
+          <NavLink to="/try" className={navClass}>Try to trick it</NavLink>
+          <Link to="/anomalies" className={navClass({ isActive: inVisits })}>Visits</Link>
+          <NavLink to="/users" className={navClass}>People</NavLink>
+          <NavLink to="/data" className={navClass}>Our data</NavLink>
+          <NavLink to="/detection" className={navClass}>How it works</NavLink>
+          <NavLink to="/evaluation" className={navClass}>Is it right?</NavLink>
+        </nav>
 
-        <div className="rail__footer">
-          <div className="rail__status">
-            <span className={`status-dot ${connected ? "status-dot--ok" : "status-dot--down"}`} />
-            <span className="type-label">{connected ? "API connected" : "API unreachable"}</span>
-          </div>
-          {summary.data?.model_version && (
-            <div className="rail__model type-mono">{summary.data.model_version}</div>
-          )}
+        <div className="status" role="status">
+          <span className={`status__dot ${connected ? "status__dot--ok" : ""}`} />
+          {health.loading ? "Starting…" : connected ? "Ready" : "Not connected"}
         </div>
-      </nav>
+      </header>
 
       <main className="content">
+        {onList && (
+          <nav className="subnav" aria-label="Visits">
+            {VISIT_TABS.map((t) => (
+              <NavLink
+                key={t.to}
+                to={t.to}
+                className={({ isActive }) => (isActive ? "subnav__link subnav__link--active" : "subnav__link")}
+              >
+                {t.label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
         <Outlet />
       </main>
+
+      <footer className="foot">
+        Web Application Anomaly Detection and Behavioral Analysis Using Data Science · Made-up practice data
+      </footer>
     </div>
   );
 }

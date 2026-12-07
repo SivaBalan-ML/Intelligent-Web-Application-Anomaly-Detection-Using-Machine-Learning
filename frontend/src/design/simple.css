@@ -1,0 +1,261 @@
+/* Larger, plainer controls so the next step is always obvious. */
+
+body {
+  font-size: 16px;
+}
+.page-header__subtitle {
+  font-size: 1.05rem;
+}
+.table {
+  font-size: 0.95rem;
+}
+.table thead th {
+  font-size: 0.82rem;
+}
+.panel__note,
+.type-label {
+  font-size: 0.85rem;
+}
+
+/* How strange: word, bar and number */
+.tag {
+  font-size: 0.85rem;
+}
+.meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.meter__track {
+  width: 8rem;
+  height: 10px;
+  border-radius: 999px;
+  background: rgb(18 19 23 / 0.08);
+  overflow: hidden;
+}
+.meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left;
+  animation: grow-x 800ms var(--ease) backwards;
+}
+.meter__fill--normal { background: var(--band-normal); }
+.meter__fill--slight { background: #e9a51f; }
+.meter__fill--high { background: var(--band-high); }
+.meter__number {
+  min-width: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Numbered "what to do" steps */
+.steps {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.steps li {
+  display: flex;
+  gap: 0.9rem;
+  padding: 1.15rem 1.35rem;
+  margin: 0;
+}
+.steps__number {
+  flex-shrink: 0;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+.steps h2 {
+  font-size: 1.05rem;
+}
+.steps p {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+/* The three big answers on the home page */
+.answers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.35rem 1.5rem;
+  text-decoration: none;
+  border-radius: var(--radius-l);
+  border-top: 6px solid var(--band-normal) !important;
+}
+.answer--slight { border-top-color: #e9a51f !important; }
+.answer--high { border-top-color: var(--band-high) !important; }
+.answer__number {
+  font-size: 2.6rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.answer__word {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.answer__go {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+@media (max-width: 720px) {
+  .answers { grid-template-columns: minmax(0, 1fr); }
+  .meter__track { width: 4rem; }
+}
+
+/* A visit worth opening */
+.visit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgb(18 19 23 / 0.08);
+}
+.visit:last-child { border-bottom: none; }
+.visit__who { min-width: 11rem; }
+.visit__who strong { display: block; font-size: 1.05rem; }
+.visit__why { flex: 1 1 16rem; color: var(--ink-soft); }
+
+.button {
+  display: inline-block;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button--small {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.88rem;
+}
+
+/* One-tap filters */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.chip {
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  transition: translate 160ms var(--ease);
+}
+.chip:hover { translate: 0 -2px; }
+.chip[aria-pressed="true"] {
+  background: rgb(18 19 23 / 0.85);
+  color: #fff;
+}
+
+/* Verdict at the top of a visit */
+.verdict {
+  border-left: 8px solid var(--band-normal) !important;
+}
+.verdict--slight { border-left-color: #e9a51f !important; }
+.verdict--high { border-left-color: var(--band-high) !important; }
+.verdict h2 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.4rem;
+}
+.reasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+}
+.reasons li {
+  position: relative;
+  padding-left: 1.6rem;
+  font-size: 1.08rem;
+}
+.reasons li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.callout {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.more {
+  margin-bottom: 1rem;
+}
+.more > summary {
+  cursor: pointer;
+  width: fit-content;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+.more > summary { list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::before { content: "+ "; }
+.more[open] > summary::before { content: "− "; }
+.more__body { margin-top: 1rem; }
+
+/* On phones each row becomes a small card, so the button is never off screen */
+@media (max-width: 720px) {
+  .table.table--cards,
+  .table--cards tbody { display: block; width: 100%; }
+  .table--cards thead { display: none; }
+  .table--cards tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.9rem;
+    padding: 1rem;
+    border-bottom: 1px solid rgb(18 19 23 / 0.08);
+  }
+  .table.table--cards tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .table--cards td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--ink-soft);
+  }
+}

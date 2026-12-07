@@ -24,13 +24,10 @@ def main() -> int:
     if not check_connection():
         print("\nFAILED to connect to the database.\n")
         print("Things to check:")
-        print("  1. Is PostgreSQL running?")
-        print("     Windows: check the 'postgresql-x64-18' service is Started.")
-        print("  2. Does the database exist? Create it with:")
-        print('     & "C:\\Program Files\\PostgreSQL\\18\\bin\\createdb.exe" '
-              "-U postgres anomaly_db")
-        print("  3. Is DATABASE_URL in your .env file correct "
-              "(especially the password)?")
+        print("  1. Can this folder be written to? The default database is data/anomaly.db.")
+        print("  2. If the project is in OneDrive, make sure OneDrive is running or the")
+        print("     folder is set to 'Always keep on this device'.")
+        print("  3. If you set DATABASE_URL in .env, check that it is correct.")
         return 1
 
     print("  connected OK\n")

@@ -1,0 +1,25 @@
+/* Added for the anomaly detection demo: sign-in, safety notice, extra buttons. */
+.signed-out .links, .signed-out .tools, .signed-out .staff-link { display: none; }
+.signed-out .header { justify-content: center; }
+.warn { margin: 0; padding: 12px 24px; text-align: center; background: #ff4d2e; color: #fff; font-weight: 700; }
+.shopper b { color: var(--white); }
+.signin { display: grid; grid-template-columns: 1.1fr minmax(0, 28rem); gap: 40px; align-items: center; max-width: 1100px; margin: 0 auto; padding: 40px 24px 56px; }
+.signin h1 { margin-bottom: 18px; }
+.signin-art { min-width: 0; overflow: hidden; padding: 24px 0; background: radial-gradient(ellipse at 50% 55%, #2d2d2d 0, transparent 68%); }
+.signin-art svg { width: 100%; height: auto; transform: rotate(-14deg); filter: drop-shadow(0 30px 24px rgba(0, 0, 0, .7)); }
+.people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.people .chip { padding: 10px 6px; }
+.people small { display: block; margin-top: 3px; font-size: 9px; letter-spacing: .02em; }
+.field { display: grid; gap: 6px; margin-bottom: 12px; font: 10px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--grey); }
+.field select, .field input { width: 100%; padding: 11px 12px; font: 14px Manrope, "Segoe UI", sans-serif; color: var(--white); background: var(--black); border: 1px solid var(--line); }
+.hint { font-size: 12px; color: var(--grey); }
+.hint code { color: var(--lime); }
+.check { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; font-size: 13px; }
+.extras { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.staff { border-color: #ff4d2e; }
+.staff .label { color: #ff6a4f; }
+.staff-link { font: 11px var(--mono); text-transform: uppercase; color: var(--grey); }
+@media (max-width: 1000px) {
+  .signin { grid-template-columns: minmax(0, 1fr); }
+  .signin-art { display: none; }
+}
